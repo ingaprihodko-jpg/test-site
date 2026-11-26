@@ -1,0 +1,539 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  .f5-root {
+    --sk-yellow: #FFD60A;
+    --sk-cream: #FFF6D6;
+    --sk-pink: #E20F73;
+    --sk-navy: #15142B;
+    --sk-ink-soft: #4A4860;
+  }
+  body { margin: 0; background: #FFF6D6; }
+  .f5-root .sklv, .f5-root .sklv *, .f5-root .sklv-zoom, .f5-root .sklv-zoom * { box-sizing: border-box; margin: 0; padding: 0; }
+  .f5-root button { appearance: none; -webkit-appearance: none; text-transform: none; letter-spacing: normal; min-height: 0; -webkit-tap-highlight-color: transparent; }
+
+  .f5-root .sklv {
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    color: var(--sk-navy);
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 45%, #FFFBEA 0%, rgba(255,251,234,0) 70%),
+      var(--sk-cream);
+  }
+
+  /* декоративные искры */
+  .f5-root .sklv-spark { position: absolute; pointer-events: none; color: var(--sk-pink); opacity: .85; }
+  .f5-root .sklv-spark svg { display: block; width: 100%; height: 100%; }
+  .f5-root .sklv-spark--1 { top: 6%; left: 5%; width: 34px; height: 34px; }
+  .f5-root .sklv-spark--2 { top: 16%; left: 11%; width: 16px; height: 16px; color: var(--sk-yellow); opacity: 1; }
+  .f5-root .sklv-spark--3 { top: 8%; right: 7%; width: 26px; height: 26px; color: var(--sk-yellow); opacity: 1; }
+  .f5-root .sklv-spark--4 { top: 20%; right: 4%; width: 18px; height: 18px; }
+  .f5-root .sklv-spark--5 { bottom: 10%; left: 4%; width: 22px; height: 22px; color: var(--sk-yellow); opacity: 1; }
+  .f5-root .sklv-spark--6 { bottom: 6%; right: 6%; width: 30px; height: 30px; }
+
+  /* ---------- Экран 1: коробка ---------- */
+  .f5-root .sklv-intro {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 100vh;
+    height: 100svh;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 24px;
+    transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s;
+  }
+  .f5-root .sklv-box {
+    position: relative;
+    display: block;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+    width: min(400px, 72vw, calc((100svh - 170px) * .84));
+    transition: transform .25s cubic-bezier(.2,.8,.2,1);
+    animation: sklv-wobble 3.2s ease-in-out infinite;
+  }
+  .f5-root .sklv-box img { display: block; width: 100%; height: auto; filter: drop-shadow(0 22px 22px rgba(21,20,43,.22)); }
+  .f5-root .sklv-box::after {
+    content: "";
+    position: absolute;
+    left: 14%; right: 14%; bottom: -6px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgba(21,20,43,.18);
+    filter: blur(8px);
+    z-index: -1;
+  }
+  .f5-root .sklv-box:hover { transform: translateY(-6px) rotate(-1deg); animation-play-state: paused; }
+  .f5-root .sklv-box:active { transform: scale(.97); }
+  .f5-root .sklv-box:focus-visible { outline: 3px solid var(--sk-pink); outline-offset: 8px; border-radius: 12px; }
+  @keyframes sklv-wobble {
+    0%, 100% { transform: rotate(0); }
+    50% { transform: translateY(-4px) rotate(1.2deg); }
+  }
+  .f5-root .sklv-pill {
+    border: 0;
+    cursor: pointer;
+    font-family: 'Manrope', sans-serif !important;
+    font-weight: 800;
+    font-size: 20px !important;
+    line-height: 1.2;
+    color: var(--sk-navy);
+    background: var(--sk-yellow);
+    padding: 14px 28px;
+    border-radius: 999px;
+    box-shadow: 0 4px 0 var(--sk-navy);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .f5-root .sklv-pill:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--sk-navy); }
+  .f5-root .sklv-pill:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--sk-navy); }
+  .f5-root .sklv.is-open .sklv-intro { opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none; }
+
+  /* ---------- Экран 2: уровни ---------- */
+  .f5-root .sklv-game {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    max-width: 1140px;
+    margin: 0 auto;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px);
+    transition: opacity .45s ease .15s, transform .45s cubic-bezier(.2,.8,.2,1) .15s, visibility 0s linear .6s;
+  }
+  .f5-root .sklv:not(.is-open) .sklv-game { max-height: 100vh; max-height: 100svh; overflow: hidden; }
+  .f5-root .sklv.is-open .sklv-game {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity .45s ease .15s, transform .45s cubic-bezier(.2,.8,.2,1) .15s, visibility 0s;
+  }
+  .f5-root .sklv-title {
+    font-family: 'Unbounded', sans-serif !important;
+    font-weight: 800;
+    font-size: clamp(22px, 3vw, 36px) !important;
+    line-height: 1.15 !important;
+    color: var(--sk-navy) !important;
+    text-transform: uppercase;
+    letter-spacing: .01em;
+  }
+  .f5-root .sklv-title span { color: var(--sk-pink) !important; }
+  .f5-root .sklv-hint {
+    margin-top: 12px;
+    font-size: clamp(15px, 1.5vw, 18px) !important;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--sk-ink-soft);
+    max-width: 760px;
+  }
+
+  .f5-root .sklv-cards {
+    margin: clamp(24px, 4vh, 44px) 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 28px);
+    width: 100%;
+  }
+  .f5-root .sklv-card {
+    position: relative;
+    display: block;
+    aspect-ratio: 1513 / 1040;
+    border: 0;
+    background: #fff;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 0 0 4px #fff, 0 16px 26px -12px rgba(21,20,43,.4);
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, opacity .2s ease;
+  }
+  .f5-root .sklv-card:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 0 0 4px #fff, 0 22px 30px -12px rgba(21,20,43,.45); }
+  .f5-root .sklv-card:nth-child(2):hover { transform: translateY(-6px) rotate(1deg); }
+  .f5-root .sklv-card:focus-visible { outline: 3px solid var(--sk-pink); outline-offset: 8px; }
+  .f5-root .sklv-card.is-lifted { opacity: 0; }
+  .f5-root .sklv-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .f5-root .sklv-tap {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--sk-yellow);
+    color: var(--sk-navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 0 var(--sk-navy);
+    animation: sklv-pulse 1.8s ease-in-out infinite;
+  }
+  .f5-root .sklv-tap svg { width: 18px; height: 18px; }
+  @keyframes sklv-pulse {
+    0%, 100% { box-shadow: 0 2px 0 var(--sk-navy), 0 0 0 0 rgba(255,214,10,.75); }
+    50% { box-shadow: 0 2px 0 var(--sk-navy), 0 0 0 10px rgba(255,214,10,0); }
+  }
+
+  .f5-root .sklv-outro {
+    font-size: clamp(16px, 1.6vw, 20px) !important;
+    font-weight: 700;
+    line-height: 1.45;
+    max-width: 760px;
+  }
+  .f5-root .sklv-outro strong {
+    display: block;
+    font-family: 'Unbounded', sans-serif !important;
+    font-weight: 700;
+    font-size: clamp(17px, 1.8vw, 22px) !important;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+
+  /* ---------- Увеличенная карта (переворот) ---------- */
+  .f5-root .sklv-zoom {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    color: var(--sk-navy);
+    -webkit-font-smoothing: antialiased;
+  }
+  .f5-root .sklv-zoom__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(21,20,43,.6);
+    opacity: 0;
+    transition: opacity .35s ease;
+  }
+  .f5-root .sklv-zoom.is-in .sklv-zoom__backdrop { opacity: 1; }
+  .f5-root .sklv-zoom__card {
+    position: fixed;
+    perspective: 1600px;
+    transition: left .55s cubic-bezier(.2,.8,.2,1), top .55s cubic-bezier(.2,.8,.2,1), width .55s cubic-bezier(.2,.8,.2,1), height .55s cubic-bezier(.2,.8,.2,1);
+  }
+  .f5-root .sklv-zoom__inner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform .55s cubic-bezier(.2,.8,.2,1);
+  }
+  .f5-root .sklv-zoom.is-in .sklv-zoom__inner { transform: rotateY(180deg); }
+  .f5-root .sklv-zoom__face {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #fff;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    box-shadow: 0 0 0 4px #fff, 0 30px 60px -20px rgba(0,0,0,.5);
+  }
+  .f5-root .sklv-zoom__face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .f5-root .sklv-zoom__back {
+    transform: rotateY(180deg);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(24px, 5%, 52px) clamp(22px, 6%, 60px);
+    background:
+      radial-gradient(circle at 104% 108%, #F1F1F3 0 26%, rgba(241,241,243,0) 26.2%),
+      radial-gradient(circle at -6% 112%, #F1F1F3 0 18%, rgba(241,241,243,0) 18.2%),
+      #fff;
+  }
+  .f5-root .sklv-zoom__close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 50%;
+    background: #F1F1F3;
+    color: var(--sk-navy);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+  .f5-root .sklv-zoom__close svg { width: 18px; height: 18px; }
+  .f5-root .sklv-zoom__close:hover { background: var(--sk-yellow); }
+
+  .f5-root .sklv-lvl { position: relative; max-width: 640px; margin: auto 0 !important; }
+  .f5-root .sklv-lvl__kicker {
+    display: block;
+    font-size: clamp(15px, 1.6vw, 18px) !important;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--sk-navy);
+  }
+  .f5-root .sklv-lvl__title {
+    font-family: 'Unbounded', sans-serif !important;
+    font-weight: 800;
+    font-size: clamp(19px, 2.2vw, 26px) !important;
+    line-height: 1.2 !important;
+    text-transform: uppercase;
+    color: var(--sk-navy) !important;
+    margin-top: 6px !important;
+  }
+  .f5-root .sklv-lvl__text {
+    font-size: clamp(15px, 1.5vw, 17px) !important;
+    font-weight: 500;
+    line-height: 1.5;
+    margin-top: 16px !important;
+  }
+  .f5-root .sklv-lvl__title + .sklv-lvl__text { margin-top: 20px !important; }
+  .f5-root .sklv-lvl__ask {
+    position: relative;
+    margin: 26px 18px 14px 0 !important;
+    padding: 16px 22px;
+    border-radius: 18px;
+    background: var(--sk-pink);
+    color: #fff;
+    font-size: clamp(15px, 1.5vw, 18px) !important;
+    font-weight: 800;
+    line-height: 1.45;
+  }
+  .f5-root .sklv-lvl__ask::after {
+    content: "";
+    position: absolute;
+    left: 24px;
+    bottom: -14px;
+    border-style: solid;
+    border-width: 16px 0 0 26px;
+    border-color: var(--sk-pink) transparent transparent transparent;
+  }
+  .f5-root .sklv-lvl__q {
+    position: absolute;
+    top: -22px;
+    right: -14px;
+    width: 34px;
+    height: 46px;
+  }
+  .f5-root .sklv-lvl__num {
+    position: absolute;
+    right: 16px;
+    bottom: 14px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--sk-pink);
+    font-weight: 800;
+    font-size: 16px !important;
+    line-height: 30px;
+    text-align: center;
+  }
+  .f5-root .sklv-src { display: none; }
+
+  /* перевёрнутый треугольник: 2 сверху, 1 по центру снизу */
+  @media (max-width: 900px) {
+    .f5-root .sklv-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 640px; }
+    .f5-root .sklv-card { grid-column: span 2; }
+    .f5-root .sklv-card:nth-child(3) { grid-column: 2 / span 2; }
+  }
+  /* мобильный: друг под другом */
+  @media (max-width: 560px) {
+    .f5-root .sklv-game { padding: 40px 20px 48px; }
+    .f5-root .sklv-cards { grid-template-columns: minmax(0, 1fr); max-width: 400px; gap: 20px; }
+    .f5-root .sklv-card, .f5-root .sklv-card:nth-child(3) { grid-column: auto; }
+    .f5-root .sklv-pill { font-size: 17px !important; padding: 12px 22px; }
+    .f5-root .sklv-spark--1, .f5-root .sklv-spark--2, .f5-root .sklv-spark--3, .f5-root .sklv-spark--4 { display: none; }
+    .f5-root .sklv-zoom__back { padding: 52px 20px 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .f5-root .sklv-box, .f5-root .sklv-tap { animation: none; }
+    .f5-root .sklv-intro, .f5-root .sklv-game, .f5-root .sklv-zoom__card, .f5-root .sklv-zoom__inner, .f5-root .sklv-zoom__backdrop { transition-duration: .01s !important; transition-delay: 0s !important; }
+  }
+</style>
+<style>body,.lite-page.block-set,.lt-raw-html,.lt-block-wrapper,.f5-root{font-family:'Manrope',sans-serif!important}[data-reveal]{opacity:1!important}.f5-root :where(p,li){text-wrap:pretty}.f5-root :where(h1,h2,h3){text-wrap:balance}</style>
+<div class="f5-root">
+<section class="sklv" id="sklv">
+  <span class="sklv-spark sklv-spark--1" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+  <span class="sklv-spark sklv-spark--2" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+  <span class="sklv-spark sklv-spark--3" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+  <span class="sklv-spark sklv-spark--4" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+  <span class="sklv-spark sklv-spark--5" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+  <span class="sklv-spark sklv-spark--6" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+
+  <!-- Экран 1: коробка -->
+  <div class="sklv-intro">
+    <button class="sklv-box" type="button" data-sklv-open aria-label="Начать игру">
+      <img src="https://ingaprihodko-jpg.github.io/test-site/assets/images/skandal-box.png" alt="Коробка с картами «Какой скандал!»" width="415" height="494">
+    </button>
+    <button class="sklv-pill" type="button" data-sklv-open>Нажмите, чтобы&nbsp;начать игру</button>
+  </div>
+
+  <!-- Экран 2: три уровня -->
+  <div class="sklv-game" aria-hidden="true">
+    <h1 class="sklv-title">Есть три уровня<br><span>взаимодействия с&nbsp;конфликтом</span></h1>
+    <p class="sklv-hint">Переверните карту, чтобы&nbsp;прочесть про&nbsp;уровень&nbsp;— для&nbsp;этого нажмите на&nbsp;карту</p>
+
+    <div class="sklv-cards">
+      <button class="sklv-card" type="button" data-lvl="1" aria-label="Уровень 1. Страх конфликта. Перевернуть карту">
+        <img src="https://ingaprihodko-jpg.github.io/test-site/assets/images/skandal-level-1.png" alt="Уровень 1. Страх конфликта" width="1513" height="1040">
+        <span class="sklv-tap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span>
+      </button>
+      <button class="sklv-card" type="button" data-lvl="2" aria-label="Уровень 2. Губительный конфликт. Перевернуть карту">
+        <img src="https://ingaprihodko-jpg.github.io/test-site/assets/images/skandal-level-2.png" alt="Уровень 2. Губительный конфликт" width="1513" height="1040">
+        <span class="sklv-tap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span>
+      </button>
+      <button class="sklv-card" type="button" data-lvl="3" aria-label="Уровень 3. Конфликт как инструмент. Перевернуть карту">
+        <img src="https://ingaprihodko-jpg.github.io/test-site/assets/images/skandal-level-3.png" alt="Уровень 3. Конфликт как инструмент" width="1513" height="1040">
+        <span class="sklv-tap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span>
+      </button>
+    </div>
+
+    <p class="sklv-outro">
+      <strong>Подумайте, на&nbsp;каком уровне находитесь вы?</strong>
+      И&nbsp;приходите на&nbsp;игру, чтобы&nbsp;учиться управлять&nbsp;конфликтами!
+    </p>
+  </div>
+
+  <!-- Обороты карт: текст с карт клиента -->
+  <div class="sklv-src" data-back="1">
+    <div class="sklv-lvl">
+      <span class="sklv-lvl__kicker">Уровень 1</span>
+      <h3 class="sklv-lvl__title">Страх конфликта</h3>
+      <p class="sklv-lvl__text">Большинство людей не&nbsp;любят конфликтов и&nbsp;избегают&nbsp;их.</p>
+      <p class="sklv-lvl__text">Задача этого этапа — найти возможность изменить отношение к&nbsp;конфликту с&nbsp;негативного на&nbsp;позитивное и&nbsp;освоить стратегии общения, позволяющие решать конфликтную&nbsp;ситуацию.</p>
+      <p class="sklv-lvl__ask">Почему вы&nbsp;избегаете конфликтов?<br>Как&nbsp;конфликт может вас вознаградить за&nbsp;решимость?</p>
+    </div>
+  </div>
+  <div class="sklv-src" data-back="2">
+    <div class="sklv-lvl">
+      <span class="sklv-lvl__kicker">Уровень 2</span>
+      <h3 class="sklv-lvl__title">Губительный конфликт</h3>
+      <p class="sklv-lvl__text">На&nbsp;этом уровне люди конфликтовать не&nbsp;боятся, но&nbsp;и&nbsp;пользы от&nbsp;них не&nbsp;получают. Конфликты заканчиваются осложнением отношений и&nbsp;потерями&nbsp;возможностей.</p>
+      <p class="sklv-lvl__text">Здесь важно научиться намеренно изменять свою роль в&nbsp;конфликте — перехватывать управление, снижать градус накала и&nbsp;вести диалог в&nbsp;нужном вам направлении, обратив изначально негативную ситуацию себе в&nbsp;плюс.</p>
+      <p class="sklv-lvl__ask">Вспомните ситуацию, когда&nbsp;конфликт развернулся в&nbsp;вашу пользу: что&nbsp;сработало?</p>
+    </div>
+  </div>
+  <div class="sklv-src" data-back="3">
+    <div class="sklv-lvl">
+      <span class="sklv-lvl__kicker">Уровень 3</span>
+      <h3 class="sklv-lvl__title">Конфликт как&nbsp;инструмент</h3>
+      <p class="sklv-lvl__text">Это&nbsp;продвинутый уровень, которым мало кто&nbsp;владеет.</p>
+      <p class="sklv-lvl__text">Вы&nbsp;можете сами создавать управляемые конструктивные конфликты для&nbsp;решения своих задач. Для&nbsp;этого нужно научиться: планировать конфликт, разворачивать его в&nbsp;нужный момент и&nbsp;завершать с&nbsp;пользой для&nbsp;себя.</p>
+      <p class="sklv-lvl__ask">Подумайте, для&nbsp;какой ситуации вы&nbsp;могли бы&nbsp;создать управляемый&nbsp;конфликт?</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+(function () {
+  var root = document.getElementById('sklv');
+  if (!root) return;
+  var game = root.querySelector('.sklv-game');
+  var Q = '<svg class="sklv-lvl__q" viewBox="0 0 34 46" aria-hidden="true"><path d="M5 13C5 6 10.5 2 17.5 2S30 6.5 30 12.5c0 5-3 7.6-6.6 10-3 2-4.4 3.6-4.4 7.5" fill="none" stroke="#15142B" stroke-width="7" stroke-linecap="round"/><path d="M5 13C5 6 10.5 2 17.5 2S30 6.5 30 12.5c0 5-3 7.6-6.6 10-3 2-4.4 3.6-4.4 7.5" fill="none" stroke="#FFE600" stroke-width="4" stroke-linecap="round"/><circle cx="19" cy="39.5" r="4.6" fill="#FFE600" stroke="#15142B" stroke-width="1.6"/></svg>';
+  var X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  root.querySelectorAll('[data-sklv-open]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      root.classList.add('is-open');
+      game.setAttribute('aria-hidden', 'false');
+    });
+  });
+
+  var zoom = null;
+
+  function targetRect() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w, h;
+    if (vw <= 560) {
+      w = vw - 24;
+      h = Math.min(vh - 48, 640);
+    } else {
+      w = Math.min(820, vw - 64);
+      h = Math.min(w / 1.455, vh - 48);
+    }
+    return { left: (vw - w) / 2, top: (vh - h) / 2, width: w, height: h };
+  }
+  function place(el, r) {
+    el.style.left = r.left + 'px';
+    el.style.top = r.top + 'px';
+    el.style.width = r.width + 'px';
+    el.style.height = r.height + 'px';
+  }
+
+  function open(card) {
+    if (zoom) return;
+    var lvl = card.getAttribute('data-lvl');
+    var src = root.querySelector('[data-back="' + lvl + '"]');
+    var img = card.querySelector('img');
+    var wrap = document.createElement('div');
+    wrap.className = 'f5-root';
+    wrap.innerHTML =
+      '<div class="sklv-zoom" role="dialog" aria-modal="true" aria-label="' + card.getAttribute('aria-label').replace('. Перевернуть карту', '') + '">' +
+        '<div class="sklv-zoom__backdrop"></div>' +
+        '<div class="sklv-zoom__card"><div class="sklv-zoom__inner">' +
+          '<div class="sklv-zoom__face"><img alt="" src="' + img.currentSrc + '"></div>' +
+          '<div class="sklv-zoom__face sklv-zoom__back">' +
+            '<button class="sklv-zoom__close" type="button" aria-label="Закрыть">' + X + '</button>' +
+            src.innerHTML +
+          '</div>' +
+        '</div></div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    var z = wrap.querySelector('.sklv-zoom');
+    var c = wrap.querySelector('.sklv-zoom__card');
+    var ask = wrap.querySelector('.sklv-lvl__ask');
+    if (ask) ask.insertAdjacentHTML('beforeend', Q);
+    var num = document.createElement('span');
+    num.className = 'sklv-lvl__num';
+    num.textContent = lvl;
+    wrap.querySelector('.sklv-zoom__back').appendChild(num);
+
+    place(c, card.getBoundingClientRect());
+    card.classList.add('is-lifted');
+    zoom = { wrap: wrap, z: z, c: c, card: card };
+    c.getBoundingClientRect();
+    setTimeout(function () {
+      z.classList.add('is-in');
+      place(c, targetRect());
+    }, 30);
+    setTimeout(function () { var b = wrap.querySelector('.sklv-zoom__close'); if (b) b.focus({ preventScroll: true }); }, 560);
+
+    z.addEventListener('click', function (e) {
+      if (e.target.closest('.sklv-zoom__back') && !e.target.closest('.sklv-zoom__close')) return;
+      close();
+    });
+  }
+
+  function close() {
+    if (!zoom) return;
+    var cur = zoom;
+    zoom = null;
+    cur.z.classList.remove('is-in');
+    place(cur.c, cur.card.getBoundingClientRect());
+    setTimeout(function () {
+      cur.card.classList.remove('is-lifted');
+      cur.wrap.remove();
+      cur.card.focus({ preventScroll: true });
+    }, 560);
+  }
+
+  root.querySelectorAll('.sklv-card').forEach(function (card) {
+    card.addEventListener('click', function () { open(card); });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  window.addEventListener('resize', function () { if (zoom) place(zoom.c, targetRect()); });
+})();
+</script>
