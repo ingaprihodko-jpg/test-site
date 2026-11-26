@@ -140,7 +140,7 @@
   }
   .f5-root .sklv-title span { color: var(--sk-pink) !important; }
   .f5-root .sklv-hint {
-    margin-top: 12px;
+    margin-top: clamp(16px, 2.6vh, 26px) !important;
     font-size: clamp(15px, 1.5vw, 18px) !important;
     font-weight: 600;
     line-height: 1.4;
@@ -149,7 +149,7 @@
   }
 
   .f5-root .sklv-cards {
-    margin: clamp(24px, 4vh, 44px) 0;
+    margin: clamp(32px, 6.5vh, 64px) 0 !important;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(16px, 2vw, 28px);
